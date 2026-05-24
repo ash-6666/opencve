@@ -58,6 +58,17 @@ class Cve(BaseModel):
                 self._kb_json = json.load(f)
         return self._kb_json
 
+    @staticmethod
+    def _safe_open_kb_file(base_setting, relative_path):
+        base = pathlib.Path(base_setting).resolve()
+        candidate = (base / relative_path).resolve()
+        if not candidate.is_relative_to(base):
+            raise ValueError(
+                f"Path traversal detected: {relative_path!r} escapes {base}"
+            )
+        with open(candidate) as f:
+            return json.load(f)
+
     @property
     def mitre_json(self):
         if not self._mitre_json:
@@ -65,12 +76,9 @@ class Cve(BaseModel):
             if not mitre_data:
                 self._mitre_json = {}
             else:
-                mitre_path = (
-                    pathlib.Path(settings.MITRE_REPO_PATH)
-                    / mitre_data["mitre_repo_path"]
+                self._mitre_json = self._safe_open_kb_file(
+                    settings.MITRE_REPO_PATH, mitre_data["mitre_repo_path"]
                 )
-                with open(mitre_path) as f:
-                    self._mitre_json = json.load(f)
         return self._mitre_json
 
     @property
@@ -80,12 +88,10 @@ class Cve(BaseModel):
             if not vulnrichment_data:
                 self._vulnrichment_json = {}
             else:
-                vulnrichment_path = (
-                    pathlib.Path(settings.VULNRICHMENT_REPO_PATH)
-                    / vulnrichment_data["vulnrichment_repo_path"]
+                self._vulnrichment_json = self._safe_open_kb_file(
+                    settings.VULNRICHMENT_REPO_PATH,
+                    vulnrichment_data["vulnrichment_repo_path"],
                 )
-                with open(vulnrichment_path) as f:
-                    self._vulnrichment_json = json.load(f)
         return self._vulnrichment_json
 
     @property
@@ -95,11 +101,9 @@ class Cve(BaseModel):
             if not nvd_data:
                 self._nvd_json = {}
             else:
-                nvd_path = (
-                    pathlib.Path(settings.NVD_REPO_PATH) / nvd_data["nvd_repo_path"]
+                self._nvd_json = self._safe_open_kb_file(
+                    settings.NVD_REPO_PATH, nvd_data["nvd_repo_path"]
                 )
-                with open(nvd_path) as f:
-                    self._nvd_json = json.load(f)
         return self._nvd_json
 
     @property
@@ -109,12 +113,9 @@ class Cve(BaseModel):
             if not redhat_data:
                 self._redhat_json = {}
             else:
-                redhat_path = (
-                    pathlib.Path(settings.REDHAT_REPO_PATH)
-                    / redhat_data["redhat_repo_path"]
+                self._redhat_json = self._safe_open_kb_file(
+                    settings.REDHAT_REPO_PATH, redhat_data["redhat_repo_path"]
                 )
-                with open(redhat_path) as f:
-                    self._redhat_json = json.load(f)
         return self._redhat_json
 
     @property

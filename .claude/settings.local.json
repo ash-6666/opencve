@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem *)",
+      "Bash(xargs grep -l \"kb_json\\\\|kb_data\")",
+      "Bash(xargs grep -l \"REST_FRAMEWORK\")"
+    ]
+  }
+}

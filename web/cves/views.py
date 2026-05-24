@@ -25,7 +25,7 @@ from cves.utils import (
     normalize_enrichment_affected,
 )
 from opencve.utils import is_valid_uuid
-from organizations.mixins import OrganizationRequiredMixin
+from organizations.mixins import OrganizationIsOwnerMixin, OrganizationRequiredMixin
 from projects.models import Project, CveComment, CveTracker
 from users.models import CveTag, UserTag
 from views.forms import ViewForm
@@ -484,7 +484,7 @@ class CveDetailView(DetailView):
         return redirect("cve", cve_id=cve.cve_id)
 
 
-class SubscriptionView(LoginRequiredMixin, OrganizationRequiredMixin, TemplateView):
+class SubscriptionView(LoginRequiredMixin, OrganizationIsOwnerMixin, TemplateView):
     template_name = "cves/vendor_subscribe.html"
 
     def get_context_data(self, **kwargs):
